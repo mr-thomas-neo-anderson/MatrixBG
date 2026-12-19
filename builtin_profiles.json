@@ -1,0 +1,36 @@
+[
+  {
+    "Id": "builtin_classic",
+    "NameRu": "Классический (по умолчанию)",
+    "NameEn": "Classic (Default)",
+    "IsBuiltIn": true,
+    "Speed": 75,
+    "Density": 65,
+    "TrailLength": 55,
+    "TrailContrast": 50,
+    "Intensity": 85,
+    "FontSize": 16,
+    "CharsetMode": 0,
+    "MutationRate": 0,
+    "Glow": 0,
+    "BgWord": "",
+    "OverIcons": false
+  },
+  {
+    "Id": "builtin_movie_1999",
+    "NameRu": "Матрица 1999 (Фильм)",
+    "NameEn": "Matrix 1999 (Movie)",
+    "IsBuiltIn": true,
+    "Speed": 68,
+    "Density": 72,
+    "TrailLength": 65,
+    "TrailContrast": 75,
+    "Intensity": 95,
+    "FontSize": 16,
+    "CharsetMode": 1,
+    "MutationRate": 45,
+    "Glow": 65,
+    "BgWord": "",
+    "OverIcons": false
+  }
+]

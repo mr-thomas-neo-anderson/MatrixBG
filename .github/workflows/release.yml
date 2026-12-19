@@ -1,0 +1,81 @@
+﻿name: Build and Release MatrixWall
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build MatrixWall.exe
+        shell: powershell
+        run: |
+          $ErrorActionPreference = "Stop"
+          .\Build.ps1 -NoRun
+          if (-not (Test-Path ".\MatrixWall.exe")) { throw "MatrixWall.exe not created" }
+          $hash = (Get-FileHash -Path ".\MatrixWall.exe" -Algorithm SHA256).Hash
+          "SHA256=$hash" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          name: ${{ github.ref_name }} — Matrix Wallpaper
+          files: MatrixWall.exe
+          body: |
+            Первый стабильный релиз лёгких аппаратно-ускоренных живых обоев «Матрица» для Windows 10/11 с интерфейсом в стиле Unix/Bash-терминала.
+
+            **SHA-256 (`MatrixWall.exe`):** `${{ env.SHA256 }}`
+
+            ## Возможности (RU)
+
+            ### Графика и производительность
+            * **Аппаратный рендеринг Direct3D 11 + DirectComposition:** отрисовка всех символов за один вызов `DrawInstanced` с минимальной нагрузкой на GPU, CPU и Диспетчер окон (DWM) и расходом оперативной памяти ~25–30 МБ.
+            * **Гибкий лимит FPS (глобальная настройка):**
+              * **Авто (Рекомендуется)** — автоматический подбор оптимальной частоты кадров под конфигурацию ПК и режим питания;
+              * **Максимум — частота мониторов** — каждый дисплей работает на своей нативной герцовке независимо от остальных (например, `300 Гц` на основном и `60 Гц` на дополнительном);
+              * **Фиксированные значения** (`24`, `30`, `60`, `120`, `144`, `240 FPS`) с автоматическим ограничением до максимальной герцовки каждого отдельного монитора.
+            * **Интеллектуальная пауза отрисовки:** рендеринг автоматически приостанавливается при полном перекрытии монитора развёрнутым окном приложения.
+
+            ### Визуальные эффекты и профили
+            * **Два режима анимации:** классические *«Падающие потоки»* и статическое *«Мерцающее поле»* со вспышками на месте.
+            * **4 набора символов:** стандартная катакана с цифрами, отзеркаленная катакана из фильма «Матрица» (1999), двоичный код (`0` и `1`) и `Hex / ASCII`.
+            * **Гибкая настройка изображения:** плотность потоков, длина шлейфа / время затухания, яркость, контраст, интенсивность, размер символов (`8–36 px`), случайная мутация глифов в хвосте и неоновое свечение (*Glow*).
+            * **Постепенное формирование слова на фоне:** введённое слово проявляется в случайном порядке по мере пересечения его области символами с регулировкой скорости формирования.
+            * **Система профилей настроек:** встроенные пресеты (*«Классический»* и *«Матрица 1999»*) с защитой от перезаписи и создание собственных пользовательских профилей.
+
+            ### Мультимониторность и интерфейс
+            * **Работа на нескольких мониторах:** индивидуальный выбор экранов, обтекание ярлыков рабочего стола или отображение поверх них, полная интерактивность иконок и контекстного меню рабочего стола.
+            * **Терминальный интерфейс (`RU` / `EN`):** оформление в стиле CRT-терминала (`Consolas`), плавное сворачивание в системный трей, автозапуск вместе с Windows, цифровая подпись сборки и встроенная проверка обновлений.
+
+            ---
+
+            ## Features (EN)
+
+            ### Graphics & Performance
+            * **Direct3D 11 + DirectComposition Hardware Renderer:** renders all glyphs in a single `DrawInstanced` draw call with minimal GPU/CPU/DWM overhead (~25–30 MB RAM footprint).
+            * **Global Target FPS Selector:**
+              * **Auto (Recommended)** — automatically selects optimal frame rate based on system hardware and power mode;
+              * **Maximum (Monitors refresh rate)** — runs each display at its native refresh rate independently (e.g., `300 Hz` primary + `60 Hz` secondary);
+              * **Fixed presets** (`24`, `30`, `60`, `120`, `144`, `240 FPS`) capped per display refresh rate.
+            * **Smart Occlusion Pause:** automatically pauses rendering when a monitor is fully covered by a maximized window.
+
+            ### Visual Effects & Profiles
+            * **Two Animation Modes:** classic *Falling streams* and static *Twinkling field*.
+            * **4 Character Sets:** standard Katakana + digits, mirrored Katakana from *The Matrix (1999)*, Binary (`0` & `1`), and `Hex / ASCII`.
+            * **Fine-Grained Visual Controls:** stream density, trail length / fade duration, brightness, contrast, speed, glyph size (`8–36 px`), glyph mutation rate, and neon *Glow*.
+            * **Progressive Background Word Reveal:** custom background words materialize gradually in random glyph order as active streams or flashes intersect the word mask, with adjustable formation speed.
+            * **Profile System:** read-only built-in presets (*Classic* & *Matrix 1999*) plus unlimited custom user profiles.
+
+            ### Multi-Monitor & UI
+            * **Multi-Monitor Support:** per-display selection, desktop icon avoidance or overlay mode, and full click-through desktop interaction.
+            * **Terminal-Styled UI (`RU` / `EN`):** green CRT terminal aesthetic (`Consolas`), smooth minimize-to-tray, Windows autostart, code-signed binary, and built-in update checker.
